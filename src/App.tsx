@@ -411,51 +411,79 @@ const Experience = () => {
     }
   ];
 
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: {
+        staggerChildren: 0.2
+      }
+    }
+  };
+
+  const itemVariants = {
+    hidden: { opacity: 0, y: 20 },
+    visible: { 
+      opacity: 1, 
+      y: 0,
+      transition: { duration: 0.6, ease: "easeOut" }
+    }
+  };
+
   return (
     <section id="experience" className="py-32 px-6 max-w-5xl mx-auto">
-      <div className="mb-20">
-        <h2 className="text-4xl md:text-6xl font-black mb-4 tracking-tighter">EXPERIENCE</h2>
-        <div className="w-20 h-1 bg-accent" />
-      </div>
+      <motion.div 
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true, margin: "-100px" }}
+        variants={containerVariants}
+      >
+        <motion.div variants={itemVariants} className="mb-20">
+          <h2 className="text-4xl md:text-6xl font-black mb-4 tracking-tighter">EXPERIENCE</h2>
+          <motion.div 
+            initial={{ width: 0 }}
+            whileInView={{ width: 80 }}
+            transition={{ duration: 0.8, delay: 0.5 }}
+            className="h-1 bg-accent" 
+          />
+        </motion.div>
 
-      <div className="space-y-12">
-        {experiences.map((exp, idx) => (
-          <motion.div
-            key={idx}
-            initial={{ opacity: 0, x: -20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: idx * 0.1 }}
-            className="relative pl-8 border-l border-white/10 group"
-          >
-            <div className="absolute left-[-5px] top-0 w-[9px] h-[9px] rounded-full bg-slate-700 group-hover:bg-accent transition-colors" />
-            
-            <div className="flex flex-col md:flex-row md:justify-between md:items-start mb-4">
-              <div>
-                <h3 className="text-2xl font-bold text-white group-hover:text-accent transition-colors">{exp.role}</h3>
-                <div className="flex items-center gap-2 text-slate-400 font-medium mt-1">
-                  <Briefcase size={14} />
-                  {exp.company}
-                  <span className="text-slate-600">•</span>
-                  <span className="text-slate-500">{exp.location}</span>
+        <div className="space-y-12">
+          {experiences.map((exp, idx) => (
+            <motion.div
+              key={idx}
+              variants={itemVariants}
+              className="relative pl-8 border-l border-white/10 group"
+            >
+              <div className="absolute left-[-5px] top-0 w-[9px] h-[9px] rounded-full bg-slate-700 group-hover:bg-accent transition-colors" />
+              
+              <div className="flex flex-col md:flex-row md:justify-between md:items-start mb-4">
+                <div>
+                  <h3 className="text-2xl font-bold text-white group-hover:text-accent transition-colors">{exp.role}</h3>
+                  <div className="flex items-center gap-2 text-slate-400 font-medium mt-1">
+                    <Briefcase size={14} />
+                    {exp.company}
+                    <span className="text-slate-600">•</span>
+                    <span className="text-slate-500">{exp.location}</span>
+                  </div>
+                </div>
+                <div className="mt-2 md:mt-0 px-3 py-1 rounded-full bg-white/5 text-slate-400 text-xs font-bold uppercase tracking-widest border border-white/10">
+                  {exp.period}
                 </div>
               </div>
-              <div className="mt-2 md:mt-0 px-3 py-1 rounded-full bg-white/5 text-slate-400 text-xs font-bold uppercase tracking-widest border border-white/10">
-                {exp.period}
-              </div>
-            </div>
 
-            <ul className="space-y-3">
-              {exp.details.map((detail, i) => (
-                <li key={i} className="flex items-start gap-3 text-slate-400 text-sm leading-relaxed">
-                  <ChevronRight size={16} className="text-accent mt-0.5 shrink-0" />
-                  {detail}
-                </li>
-              ))}
-            </ul>
-          </motion.div>
-        ))}
-      </div>
+              <ul className="space-y-3">
+                {exp.details.map((detail, i) => (
+                  <li key={i} className="flex items-start gap-3 text-slate-400 text-sm leading-relaxed">
+                    <ChevronRight size={16} className="text-accent mt-0.5 shrink-0" />
+                    {detail}
+                  </li>
+                ))}
+              </ul>
+            </motion.div>
+          ))}
+        </div>
+      </motion.div>
     </section>
   );
 };
