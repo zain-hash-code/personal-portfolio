@@ -119,6 +119,8 @@ const CanvasBackground = () => {
 
 const Navbar = () => {
   const [isScrolled, setIsScrolled] = useState(false);
+  const [clickCount, setClickCount] = useState(0);
+  const [showEasterEgg, setShowEasterEgg] = useState(false);
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 50);
@@ -126,23 +128,67 @@ const Navbar = () => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  const handleLogoClick = () => {
+    setClickCount(prev => prev + 1);
+    if (clickCount + 1 === 3) {
+      setShowEasterEgg(true);
+      setClickCount(0);
+      setTimeout(() => setShowEasterEgg(false), 5000);
+    }
+    // Reset click count after 1 second of inactivity
+    setTimeout(() => setClickCount(0), 1000);
+  };
+
   const navItems = ['About', 'Skills', 'Experience', 'Education', 'Contact'];
 
   return (
-    <motion.nav
-      initial={{ y: -100 }}
-      animate={{ y: 0 }}
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        isScrolled ? 'py-4 glass border-b border-white/10' : 'py-8'
-      }`}
-    >
-      <div className="max-w-7xl mx-auto px-6 flex justify-between items-center">
-        <motion.div 
-          whileHover={{ scale: 1.05 }}
-          className="text-white font-display font-bold text-xl tracking-tighter"
-        >
-          ZAIN<span className="text-accent">.</span>UA
-        </motion.div>
+    <>
+      <AnimatePresence>
+        {showEasterEgg && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[200] bg-black/90 flex items-center justify-center font-mono p-6"
+          >
+            <div className="max-w-xl w-full">
+              <div className="flex items-center gap-2 mb-4 text-accent">
+                <Terminal size={20} />
+                <span className="text-sm font-bold tracking-widest uppercase">System Override Initiated</span>
+              </div>
+              <div className="space-y-2 text-xs md:text-sm">
+                <p className="text-green-500">{" >> "} Initializing kernel bypass...</p>
+                <p className="text-green-500">{" >> "} Accessing encrypted repositories...</p>
+                <p className="text-accent">{" >> "} [SUCCESS] Zain's secret protocols unlocked.</p>
+                <p className="text-slate-400">{" >> "} "The best way to predict the future is to invent it."</p>
+                <p className="text-slate-400">{" >> "} Shipping scalable systems since 2023...</p>
+                <motion.div 
+                  animate={{ opacity: [0, 1, 0] }}
+                  transition={{ repeat: Infinity, duration: 0.8 }}
+                  className="w-2 h-4 bg-accent inline-block"
+                />
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <motion.nav
+        initial={{ y: -100 }}
+        animate={{ y: 0 }}
+        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+          isScrolled ? 'py-4 glass border-b border-white/10' : 'py-8'
+        }`}
+      >
+        <div className="max-w-7xl mx-auto px-6 flex justify-between items-center">
+          <motion.div 
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+            onClick={handleLogoClick}
+            className="text-white font-display font-bold text-xl tracking-tighter cursor-pointer select-none"
+          >
+            ZAIN<span className="text-accent">.</span>UA
+          </motion.div>
         <div className="hidden md:flex gap-8">
           {navItems.map((item) => (
             <a
@@ -164,6 +210,7 @@ const Navbar = () => {
         </motion.a>
       </div>
     </motion.nav>
+    </>
   );
 };
 
@@ -197,9 +244,34 @@ const Hero = () => {
   const { scrollY } = useScroll();
   const y1 = useTransform(scrollY, [0, 500], [0, 200]);
   const opacity = useTransform(scrollY, [0, 300], [1, 0]);
+  
+  // Parallax for background elements
+  const bgY1 = useTransform(scrollY, [0, 500], [0, -100]);
+  const bgY2 = useTransform(scrollY, [0, 500], [0, -150]);
+  const bgRotate = useTransform(scrollY, [0, 500], [0, 45]);
 
   return (
     <section id="about" className="relative h-screen flex items-center justify-center overflow-hidden px-6">
+      {/* Parallax Background Elements */}
+      <motion.div 
+        style={{ y: bgY1 }}
+        className="absolute top-1/4 -left-20 w-96 h-96 bg-accent/5 rounded-full blur-[120px] pointer-events-none"
+      />
+      <motion.div 
+        style={{ y: bgY2, rotate: bgRotate }}
+        className="absolute bottom-1/4 -right-20 w-64 h-64 border border-accent/10 rounded-3xl blur-[2px] pointer-events-none"
+      />
+      
+      {/* Additional floating parallax elements */}
+      <motion.div 
+        style={{ y: useTransform(scrollY, [0, 500], [0, -300]) }}
+        className="absolute top-1/3 right-1/4 w-4 h-4 bg-accent/20 rounded-full blur-[1px] pointer-events-none"
+      />
+      <motion.div 
+        style={{ y: useTransform(scrollY, [0, 500], [0, -200]) }}
+        className="absolute bottom-1/3 left-1/4 w-2 h-2 bg-accent/40 rounded-full blur-[1px] pointer-events-none"
+      />
+
       <motion.div style={{ y: y1, opacity }} className="relative z-10 text-center">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -286,10 +358,10 @@ const SkillsMarquee = () => {
                 key={skill.name}
                 className="flex items-center gap-4 group cursor-default"
               >
-                <div className="w-12 h-12 rounded-xl bg-white/5 flex items-center justify-center text-slate-400 group-hover:text-accent group-hover:bg-accent/10 transition-all duration-300">
+                <div className="w-12 h-12 rounded-xl bg-white/5 flex items-center justify-center text-slate-400 group-hover:text-accent group-hover:bg-accent/10 group-hover:shadow-[0_0_20px_rgba(0,255,255,0.2)] group-hover:border group-hover:border-accent/30 group-hover:animate-pulse-glow transition-all duration-300">
                   {skill.icon}
                 </div>
-                <span className="text-2xl font-display font-bold text-slate-500 group-hover:text-white transition-colors">
+                <span className="text-2xl font-display font-bold text-slate-500 group-hover:text-white group-hover:text-glow group-hover:animate-pulse-glow transition-colors">
                   {skill.name}
                 </span>
               </div>
@@ -470,7 +542,7 @@ const Footer = () => {
               target="_blank"
               rel="noopener noreferrer"
               whileHover={{ y: -5, scale: 1.1 }}
-              className="w-12 h-12 rounded-full glass flex items-center justify-center text-slate-400 hover:text-accent hover:border-accent/50 transition-all duration-300"
+              className="w-12 h-12 rounded-full glass flex items-center justify-center text-slate-400 hover:text-accent hover:border-accent/50 hover:shadow-[0_0_20px_rgba(0,255,255,0.3)] hover:animate-pulse-glow transition-all duration-300"
               aria-label={social.label}
             >
               {social.icon}

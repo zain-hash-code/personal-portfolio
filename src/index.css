@@ -29,6 +29,15 @@
     box-shadow: 0 0 15px var(--color-accent-glow);
   }
 
+  @keyframes pulse-glow {
+    0%, 100% { opacity: 0.8; filter: brightness(1); }
+    50% { opacity: 1; filter: brightness(1.2); }
+  }
+
+  .animate-pulse-glow {
+    animation: pulse-glow 2s ease-in-out infinite;
+  }
+
   .glass {
     @apply bg-white/5 backdrop-blur-md border border-white/10;
   }
